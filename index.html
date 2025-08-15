@@ -1,0 +1,1621 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>汉字结构学习游戏</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #6a93cb 0%, #a4bfef 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            padding: 15px;
+            color: #333;
+            overflow-x: hidden;
+            position: relative;
+        }
+        
+        body::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('https://img.freepik.com/free-vector/chinese-pattern-background_53876-90056.jpg?w=2000') center/cover no-repeat;
+            opacity: 0.15;
+            z-index: -1;
+        }
+        
+        .header {
+            text-align: center;
+            margin: 15px 0 20px;
+            width: 100%;
+            max-width: 800px;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            color: #fff;
+            text-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            margin-bottom: 8px;
+            position: relative;
+            display: inline-block;
+            padding: 0 15px;
+            font-family: '楷体', 'KaiTi', serif;
+        }
+        
+        h1::before, h1::after {
+            content: "✧";
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #FFD700;
+            font-size: 1.5rem;
+        }
+        
+        h1::before {
+            left: -10px;
+        }
+        
+        h1::after {
+            right: -10px;
+        }
+        
+        .subtitle {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 1.2rem;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+            margin-top: 5px;
+            font-family: '楷体', 'KaiTi', serif;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 800px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 18px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            padding: 25px;
+            position: relative;
+            overflow: hidden;
+            border: 2px solid #FFF;
+        }
+        
+        .container::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 6px;
+            background: linear-gradient(90deg, #FF6B6B, #4ECDC4, #FFE66D, #FF6B6B);
+            background-size: 300% 100%;
+            animation: gradientBG 8s ease infinite;
+        }
+        
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        
+        .game-area {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+        
+        .top-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+            padding: 15px;
+            background: rgba(249, 249, 249, 0.8);
+            border-radius: 15px;
+            box-shadow: inset 0 0 12px rgba(0, 0, 0, 0.06);
+            position: relative;
+        }
+        
+        .character-display {
+            position: relative;
+            width: 160px;
+            height: 160px;
+            background: url('https://www.kuaipng.com/Uploads/pic/w/2020/04-26/79099/water_79099_698_698_.png') center/contain no-repeat;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 5px auto;
+            filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.08));
+        }
+        
+        .character {
+            font-size: 90px;
+            color: #2c3e50;
+            position: relative;
+            z-index: 1;
+            font-weight: bold;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            font-family: '楷体', 'KaiTi', serif;
+        }
+        
+        .character-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 2;
+            pointer-events: none;
+        }
+        
+        .character-info {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            width: 100%;
+        }
+        
+        .pinyin {
+            font-size: 28px;
+            color: #FF6B6B;
+            text-align: center;
+            font-weight: bold;
+            background: rgba(255, 255, 255, 0.85);
+            padding: 6px 20px;
+            border-radius: 40px;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.08);
+            border: 2px solid #FFE66D;
+            font-family: 'FangSong', 'STFangsong', 'FangSong', serif;
+        }
+        
+        .radical-structure {
+            display: flex;
+            gap: 20px;
+            font-size: 18px;
+            color: #4a4e69;
+            font-weight: 600;
+            background: rgba(255, 255, 255, 0.85);
+            padding: 8px 25px;
+            border-radius: 40px;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.08);
+            border: 1px solid #4ECDC4;
+            font-family: 'FangSong', 'STFangsong', serif;
+        }
+        
+        .radical, .structure {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .radical i, .structure i {
+            color: #FF6B6B;
+        }
+        
+        .bottom-section {
+            background: linear-gradient(to bottom, #f8f9fa, #e9ecef);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.04), 0 3px 12px rgba(0, 0, 0, 0.08);
+            border: 1px solid #dee2e6;
+        }
+        
+        .components-title {
+            text-align: center;
+            font-size: 1.5rem;
+            color: #4a4e69;
+            margin-bottom: 15px;
+            font-weight: 600;
+            position: relative;
+            padding-bottom: 10px;
+        }
+        
+        .components-title::after {
+            content: "";
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 3px;
+            background: linear-gradient(to right, #FF6B6B, #4ECDC4);
+            border-radius: 2px;
+        }
+        
+        .components {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 15px;
+            padding: 10px;
+        }
+        
+        .component {
+            width: 75px;
+            height: 75px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 36px;
+            background: white;
+            border: 3px solid #4ECDC4;
+            border-radius: 14px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 10px rgba(0, 0, 0, 0.08);
+            user-select: none;
+            position: relative;
+            overflow: hidden;
+            font-family: '楷体', 'KaiTi', serif;
+        }
+        
+        .component::before {
+            content: "";
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(rgba(255, 255, 255, 0.2), transparent);
+            transform: rotate(45deg);
+            z-index: 1;
+            pointer-events: none;
+        }
+        
+        .component:hover {
+            transform: translateY(-6px) scale(1.05);
+            background: #e3f2fd;
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.12);
+            border-color: #FF6B6B;
+        }
+        
+        .component.correct {
+            background: #d4f5e9;
+            border-color: #1dd1a1;
+            transform: scale(0.95);
+        }
+        
+        .component.incorrect {
+            background: #ffdfdf;
+            border-color: #ff6b6b;
+            animation: shake 0.6s;
+        }
+        
+        .component.completed {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .component.completed:hover {
+            transform: none;
+            box-shadow: 0 5px 10px rgba(0, 0, 0, 0.08);
+        }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-6px); }
+            40%, 80% { transform: translateX(6px); }
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            padding: 10px 25px;
+            font-size: 1rem;
+            border-radius: 40px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow: 0 3px 6px rgba(0, 0, 0, 0.12);
+            white-space: nowrap;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(to right, #4ECDC4, #1a936f);
+            color: white;
+        }
+        
+        .btn-secondary {
+            background: linear-gradient(to right, #FF6B6B, #c44569);
+            color: white;
+        }
+        
+        .btn-tertiary {
+            background: linear-gradient(to right, #6a93cb, #4a6da8);
+            color: white;
+        }
+        
+        .btn-warning {
+            background: linear-gradient(to right, #FF9F1C, #FFD700);
+            color: #333;
+        }
+        
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 10px rgba(0, 0, 0, 0.15);
+        }
+        
+        .btn:active {
+            transform: translateY(1px);
+        }
+        
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .progress-container {
+            display: flex;
+            justify-content: center;
+            margin: 25px 0 15px;
+        }
+        
+        .progress {
+            display: flex;
+            background: rgba(255, 255, 255, 0.7);
+            padding: 8px 15px;
+            border-radius: 40px;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.08);
+            gap: 12px;
+        }
+        
+        .progress-dot {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: #dee2e6;
+            transition: all 0.4s ease;
+        }
+        
+        .progress-dot.active {
+            background: #4ECDC4;
+            transform: scale(1.2);
+            box-shadow: 0 0 8px rgba(78, 205, 196, 0.4);
+        }
+        
+        .progress-dot.completed {
+            background: #1dd1a1;
+        }
+        
+        .overlay-part {
+            position: absolute;
+            font-size: 70px;
+            color: #FF6B6B;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+            z-index: 3;
+            font-weight: bold;
+            pointer-events: none;
+            font-family: '楷体', 'KaiTi', serif;
+        }
+        
+        .overlay-part.show {
+            opacity: 1;
+        }
+        
+        .overlay-part.large {
+            font-size: 90px;
+        }
+        
+        .score-display {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: linear-gradient(to right, #FF6B6B, #c44569);
+            color: white;
+            padding: 6px 16px;
+            border-radius: 25px;
+            font-weight: bold;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-family: "Times New Roman", Times, serif;
+            font-size: 0.9rem;
+        }
+        
+        .hint-display {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            background: linear-gradient(to right, #FFD700, #FF9F1C);
+            color: #333;
+            padding: 6px 16px;
+            border-radius: 25px;
+            font-weight: bold;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-family: "Times New Roman", Times, serif;
+            font-size: 0.9rem;
+        }
+        
+        .completion-message {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(106, 147, 203, 0.95);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            display: none;
+            padding: 15px;
+            text-align: center;
+        }
+        
+        .completion-content {
+            background: white;
+            padding: 30px;
+            border-radius: 18px;
+            max-width: 600px;
+            width: 90%;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.25);
+        }
+        
+        .completion-content h2 {
+            color: #FF6B6B;
+            margin-bottom: 15px;
+            font-size: 2rem;
+            font-family: '楷体', 'KaiTi', serif;
+        }
+        
+        .completion-content p {
+            font-size: 1.1rem;
+            margin: 10px 0;
+            color: #4a4e69;
+        }
+        
+        .completion-content .final-score {
+            font-size: 2rem;
+            color: #1dd1a1;
+            font-weight: bold;
+            margin: 15px 0;
+            font-family: "Times New Roman", Times, serif;
+        }
+        
+        .completion-content button {
+            background: linear-gradient(to right, #4ECDC4, #1a936f);
+            color: white;
+            border: none;
+            padding: 12px 35px;
+            font-size: 1.1rem;
+            border-radius: 40px;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 15px;
+            font-weight: 600;
+            box-shadow: 0 5px 12px rgba(0, 0, 0, 0.12);
+            font-family: '楷体', 'KaiTi', serif;
+        }
+        
+        .completion-content button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.15);
+        }
+        
+        .character-list {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .character-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            width: 90px;
+        }
+        
+        .character-mini {
+            font-size: 45px;
+            font-family: '楷体', 'KaiTi', serif;
+            background: #f8f9fa;
+            border-radius: 8px;
+            width: 70px;
+            height: 70px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 3px 6px rgba(0,0,0,0.08);
+            transition: all 0.3s;
+        }
+        
+        .character-mini.hint-used {
+            color: #8A2BE2; /* 从橙色改为紫色，更易区分 */
+            border: 2px solid #8A2BE2;
+            transform: scale(1.1);
+            background: #f0e6ff;
+        }
+        
+        .character-mini.error-made {
+            color: #ff0000;
+            border: 2px solid #ff0000;
+        }
+        
+        .character-mini.completed {
+            background: #d4f5e9;
+            border: 2px solid #1dd1a1;
+        }
+        
+        .pinyin-mini {
+            font-size: 18px;
+            color: #FF6B6B;
+            font-family: 'FangSong', 'STFangsong', serif;
+            background: #fff;
+            padding: 3px 8px;
+            border-radius: 15px;
+            font-weight: bold;
+        }
+        
+        .celebration {
+            position: absolute;
+            font-size: 1.8rem;
+            opacity: 0;
+            z-index: 10;
+            pointer-events: none;
+        }
+        
+        .sound-toggle {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: white;
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12);
+            z-index: 10;
+        }
+        
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .subtitle {
+                font-size: 1rem;
+            }
+            
+            .character-display {
+                width: 140px;
+                height: 140px;
+            }
+            
+            .character {
+                font-size: 75px;
+            }
+            
+            .pinyin {
+                font-size: 24px;
+            }
+            
+            .radical-structure {
+                font-size: 16px;
+                padding: 6px 20px;
+            }
+            
+            .component {
+                width: 65px;
+                height: 65px;
+                font-size: 32px;
+            }
+            
+            .overlay-part {
+                font-size: 60px;
+            }
+            
+            .overlay-part.large {
+                font-size: 75px;
+            }
+            
+            .completion-content {
+                padding: 20px;
+            }
+            
+            .completion-content h2 {
+                font-size: 1.8rem;
+            }
+            
+            .character-mini {
+                font-size: 35px;
+                width: 60px;
+                height: 60px;
+            }
+            
+            .pinyin-mini {
+                font-size: 15px;
+            }
+            
+            .controls {
+                gap: 10px;
+            }
+            
+            .btn {
+                padding: 8px 15px;
+                font-size: 0.9rem;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            h1 {
+                font-size: 1.8rem;
+            }
+            
+            .character-display {
+                width: 120px;
+                height: 120px;
+            }
+            
+            .character {
+                font-size: 65px;
+            }
+            
+            .component {
+                width: 60px;
+                height: 60px;
+                font-size: 28px;
+            }
+            
+            .btn {
+                padding: 8px 12px;
+                font-size: 0.85rem;
+            }
+            
+            .character-mini {
+                width: 50px;
+                height: 50px;
+                font-size: 28px;
+            }
+            
+            .radical-structure {
+                flex-direction: column;
+                gap: 5px;
+                padding: 8px 15px;
+            }
+            
+            .controls {
+                gap: 8px;
+            }
+        }
+        
+        /* 粒子效果 */
+        .particles {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 5;
+        }
+        
+        .particle {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #FF6B6B;
+            opacity: 0;
+        }
+        
+        /* 浮动动画 */
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-12px); }
+        }
+        
+        .float {
+            animation: float 3s ease-in-out infinite;
+        }
+        
+        /* 部件提示 */
+        .hint-indicator {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background: #FFD700;
+            color: #c44569;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+            font-size: 0.8rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.15);
+        }
+    </style>
+</head>
+<body>
+    <div class="sound-toggle" id="sound-toggle">
+        <i class="fas fa-volume-up"></i>
+    </div>
+    
+    <div class="header">
+        <h1>读一读，拼一拼，点一点</h1>
+        <div class="subtitle">汉字结构学习游戏</div>
+    </div>
+    
+    <div class="container">
+        <div class="game-area">
+            <div class="top-section">
+                <div class="character-display">
+                    <div class="character" id="character-display">色</div>
+                    <div class="character-overlay" id="character-overlay"></div>
+                </div>
+                <div class="character-info">
+                    <div class="pinyin" id="pinyin-display">sè</div>
+                    <div class="radical-structure" id="radical-structure">
+                        <div class="radical"><i class="fas fa-bookmark"></i> 部首：<span id="radical">色</span></div>
+                        <div class="structure"><i class="fas fa-layer-group"></i> 结构：<span id="structure">上下结构</span></div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="bottom-section">
+                <div class="components-title">点击正确的汉字部件进行拼写</div>
+                <div class="components" id="components-container">
+                    <!-- 组件将由JS动态生成 -->
+                </div>
+                
+                <div class="controls">
+                    <button class="btn btn-tertiary" id="prev-button">
+                        <i class="fas fa-arrow-left"></i> 上一个
+                    </button>
+                    <button class="btn btn-warning" id="home-button">
+                        <i class="fas fa-home"></i> 返回首页
+                    </button>
+                    <button class="btn btn-secondary" id="hint-button">
+                        <i class="fas fa-lightbulb"></i> 提示 (<span id="hint-count">5</span>)
+                    </button>
+                    <button class="btn btn-secondary" id="end-button">
+                        <i class="fas fa-flag-checkered"></i> 结束游戏
+                    </button>
+                    <button class="btn btn-primary" id="next-button">
+                        下一个 <i class="fas fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="progress-container">
+            <div class="progress" id="progress-container">
+                <!-- 进度点将由JS动态生成 -->
+            </div>
+        </div>
+        
+        <div class="score-display">
+            <i class="fas fa-star"></i> 得分: <span id="score">0</span>
+        </div>
+        
+        <div class="hint-display">
+            <i class="fas fa-lightbulb"></i> 剩余提示: <span id="hint-remaining">5</span>
+        </div>
+    </div>
+    
+    <div class="completion-message" id="completion-message">
+        <div class="completion-content">
+            <h2><i class="fas fa-trophy"></i> 恭喜你完成所有汉字拼写！</h2>
+            <p>你成功掌握了这些汉字的组成结构</p>
+            <p class="final-score">得分: <span id="final-score">0</span></p>
+            
+            <div class="character-list" id="character-list">
+                <!-- 汉字列表将由JS动态生成 -->
+            </div>
+            
+            <p>太棒了！继续加油学习汉字吧！</p>
+            <button id="restart-button">
+                <i class="fas fa-redo"></i> 再玩一次
+            </button>
+        </div>
+    </div>
+
+    <div class="particles" id="particles"></div>
+
+    <script>
+        // 汉字数据 - 包含修正后的汉字信息
+        const characters = [
+            {
+                char: '色',
+                pinyin: 'sè',
+                parts: ['⺈', '巴'],
+                positions: [
+                    { top: '15%', left: '35%' },  // ⺈ (上)
+                    { top: '55%', left: '35%' }   // 巴 (下)
+                ],
+                radical: '色',
+                structure: '上下结构'
+            },
+            {
+                char: '外',
+                pinyin: 'wài',
+                parts: ['夕', '卜'],
+                positions: [
+                    { top: '35%', left: '25%' },  // 夕 (左)
+                    { top: '35%', left: '55%' }   // 卜 (右)
+                ],
+                radical: '夕',
+                structure: '左右结构'
+            },
+            {
+                char: '看',
+                pinyin: 'kàn',
+                parts: ['龵', '目'],
+                positions: [
+                    { top: '20%', left: '20%', large: true },   // 龵 (左上) - 放大
+                    { top: '50%', left: '50%' }    // 目 (右下)
+                ],
+                radical: '龵',
+                structure: '左上包围结构'
+            },
+            {
+                char: '爸',
+                pinyin: 'bà',
+                parts: ['父', '巴'],
+                positions: [
+                    { top: '15%', left: '35%' },  // 父 (上)
+                    { top: '55%', left: '35%' }   // 巴 (下)
+                ],
+                radical: '父',
+                structure: '上下结构'
+            },
+            {
+                char: '晚',
+                pinyin: 'wǎn',
+                parts: ['日', '免'],
+                positions: [
+                    { top: '35%', left: '25%' },  // 日 (左)
+                    { top: '35%', left: '55%' }   // 免 (右)
+                ],
+                radical: '日',
+                structure: '左右结构'
+            },
+            {
+                char: '笑',
+                pinyin: 'xiào',
+                parts: ['𥫗', '夭'],
+                positions: [
+                    { top: '15%', left: '35%' },  // 𥫗 (上)
+                    { top: '55%', left: '35%' }   // 夭 (下)
+                ],
+                radical: '𥫗',
+                structure: '上下结构'
+            },
+            {
+                char: '再',
+                pinyin: 'zài',
+                parts: ['一', '冂', '土'],
+                positions: [
+                    { top: '10%', left: '35%' },   // 一 (上)
+                    { top: '35%', left: '35%' },   // 冂 (中)
+                    { top: '50%', left: '40%' }    // 土 (压在冂上)
+                ],
+                radical: '一',
+                structure: '独体结构'
+            },
+            {
+                char: '胆',
+                pinyin: 'dǎn',
+                parts: ['月', '旦'],
+                positions: [
+                    { top: '35%', left: '25%' },  // 月 (左)
+                    { top: '35%', left: '55%' }   // 旦 (右)
+                ],
+                radical: '月',
+                structure: '左右结构'
+            },
+            {
+                char: '敢',
+                pinyin: 'gǎn',
+                parts: ['㇇', '耳', '攵'],
+                positions: [
+                    { top: '15%', left: '25%', large: true },  // ㇇ (左上) - 放大
+                    { top: '55%', left: '25%' },  // 耳 (左下)
+                    { top: '35%', left: '55%' }   // 攵 (右)
+                ],
+                radical: '攵',
+                structure: '左右结构'
+            },
+            {
+                char: '往',
+                pinyin: 'wǎng',
+                parts: ['彳', '主'],
+                positions: [
+                    { top: '35%', left: '25%' },  // 彳 (左)
+                    { top: '35%', left: '55%' }   // 主 (右)
+                ],
+                radical: '彳',
+                structure: '左右结构'
+            },
+            {
+                char: '勇',
+                pinyin: 'yǒng',
+                parts: ['甬', '力'],
+                positions: [
+                    { top: '15%', left: '35%' },  // 甬 (上)
+                    { top: '55%', left: '35%' }   // 力 (下)
+                ],
+                radical: '力',
+                structure: '上下结构'
+            },
+            {
+                char: '窗',
+                pinyin: 'chuāng',
+                parts: ['穴', '囱'],
+                positions: [
+                    { top: '15%', left: '35%' },  // 穴 (上)
+                    { top: '55%', left: '35%' }   // 囱 (下)
+                ],
+                radical: '穴',
+                structure: '上下结构'
+            },
+            {
+                char: '乱',
+                pinyin: 'luàn',
+                parts: ['舌', '乚'],
+                positions: [
+                    { top: '35%', left: '25%' },  // 舌 (左)
+                    { top: '35%', left: '55%' }   // 乚 (右)
+                ],
+                radical: '舌',
+                structure: '左右结构'
+            },
+            {
+                char: '偏',
+                pinyin: 'piān',
+                parts: ['亻', '扁'],
+                positions: [
+                    { top: '35%', left: '25%' },  // 亻 (左)
+                    { top: '35%', left: '55%' }   // 扁 (右)
+                ],
+                radical: '亻',
+                structure: '左右结构'
+            },
+            {
+                char: '散',
+                pinyin: 'sàn',
+                parts: ['艹', '一', '月', '攵'],
+                positions: [
+                    { top: '15%', left: '20%' },   // 艹 (左上部)
+                    { top: '40%', left: '25%' },   // 一 (左中部)
+                    { top: '65%', left: '25%' },   // 月 (左下部)
+                    { top: '40%', left: '65%' }    // 攵 (右部)
+                ],
+                radical: '攵',
+                structure: '左右结构'
+            },
+            {
+                char: '原',
+                pinyin: 'yuán',
+                parts: ['厂', '白', '小'],
+                positions: [
+                    { top: '15%', left: '15%', large: true },   // 厂 (左上) - 放大
+                    { top: '30%', left: '40%' },   // 白 (中)
+                    { top: '60%', left: '40%' }    // 小 (下)
+                ],
+                radical: '厂',
+                structure: '左上包围结构'
+            },
+            {
+                char: '像',
+                pinyin: 'xiàng',
+                parts: ['亻', '象'],
+                positions: [
+                    { top: '35%', left: '25%' },  // 亻 (左)
+                    { top: '35%', left: '55%' }   // 象 (右)
+                ],
+                radical: '亻',
+                structure: '左右结构'
+            },
+            {
+                char: '微',
+                pinyin: 'wēi',
+                parts: ['彳', '山', '一', '几', '攵'],
+                positions: [
+                    { top: '35%', left: '15%' },   // 彳 (左)
+                    { top: '15%', left: '40%' },   // 山 (中上)
+                    { top: '35%', left: '40%' },   // 一 (中下)
+                    { top: '55%', left: '40%' },   // 几 (中下)
+                    { top: '35%', left: '65%' }    // 攵 (右)
+                ],
+                radical: '彳',
+                structure: '左中右结构'
+            }
+        ];
+        
+        // 干扰项
+        const distractors = ['勹', '亻', '儿', '几', '匕', '丿', '乚', '乜', 
+                            '巳', '己', '也', '歹', '夂', '丨', '丶', '卜', 
+                            '厂', '广', '疒', '亠', '冖', '宀', '艹', '廾', 
+                            '卄', '卩', '阝', '凵', '匚', '冂', '囗', '口', 
+                            '日', '月', '田', '由', '甲', '申', '电', '白', 
+                            '自', '目', '且', '皿', '血', '礻', '衤', '示', 
+                            '衣', '禾', '米', '木', '未', '末', '本', '术'];
+        
+        // 游戏状态
+        let currentCharIndex = 0;
+        let currentPartIndex = 0;
+        let score = 0;
+        let hintsRemaining = 5;
+        let soundEnabled = true;
+        let hintUsedForCharacter = Array(characters.length).fill(false);
+        let errorsForCharacter = Array(characters.length).fill(false); // 记录每个汉字是否有错误
+        let completedCharacters = Array(characters.length).fill(false); // 记录每个汉字是否完成
+        let visitedCharacters = [0]; // 记录访问过的汉字索引
+        let characterPartsState = Array(characters.length).fill().map(() => []); // 记录每个汉字部件的完成状态
+        
+        // DOM元素
+        const characterDisplay = document.getElementById('character-display');
+        const pinyinDisplay = document.getElementById('pinyin-display');
+        const radicalDisplay = document.getElementById('radical');
+        const structureDisplay = document.getElementById('structure');
+        const componentsContainer = document.getElementById('components-container');
+        const progressContainer = document.getElementById('progress-container');
+        const characterOverlay = document.getElementById('character-overlay');
+        const completionMessage = document.getElementById('completion-message');
+        const restartButton = document.getElementById('restart-button');
+        const hintButton = document.getElementById('hint-button');
+        const nextButton = document.getElementById('next-button');
+        const prevButton = document.getElementById('prev-button');
+        const homeButton = document.getElementById('home-button');
+        const endButton = document.getElementById('end-button');
+        const scoreDisplay = document.getElementById('score');
+        const finalScoreDisplay = document.getElementById('final-score');
+        const particlesContainer = document.getElementById('particles');
+        const hintCountDisplay = document.getElementById('hint-count');
+        const hintRemainingDisplay = document.getElementById('hint-remaining');
+        const soundToggle = document.getElementById('sound-toggle');
+        const characterList = document.getElementById('character-list');
+        
+        // 创建音效
+        function createSound(frequency, duration) {
+            const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.type = 'sine';
+            oscillator.frequency.value = frequency;
+            gainNode.gain.value = 0.3;
+            
+            oscillator.start();
+            
+            setTimeout(() => {
+                gainNode.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + 0.1);
+                oscillator.stop(audioContext.currentTime + 0.1);
+            }, duration);
+        }
+        
+        // 播放正确音效
+        function playCorrectSound() {
+            if (!soundEnabled) return;
+            createSound(523.25, 200); // C5
+            createSound(659.25, 200); // E5
+        }
+        
+        // 播放错误音效
+        function playWrongSound() {
+            if (!soundEnabled) return;
+            createSound(220, 300); // A3
+        }
+        
+        // 播放完成音效
+        function playCompletionSound() {
+            if (!soundEnabled) return;
+            createSound(659.25, 100); // E5
+            createSound(783.99, 100); // G5
+            createSound(1046.50, 200); // C6
+        }
+        
+        // 初始化游戏
+        function initGame() {
+            currentCharIndex = 0;
+            currentPartIndex = 0;
+            score = 0;
+            hintsRemaining = 5;
+            hintUsedForCharacter = Array(characters.length).fill(false);
+            errorsForCharacter = Array(characters.length).fill(false);
+            completedCharacters = Array(characters.length).fill(false);
+            visitedCharacters = [0];
+            characterPartsState = Array(characters.length).fill().map(() => []);
+            characterOverlay.innerHTML = '';
+            updateScore();
+            updateHintCount();
+            updateDisplay();
+            createProgressDots();
+            completionMessage.style.display = 'none';
+        }
+        
+        // 创建进度点
+        function createProgressDots() {
+            progressContainer.innerHTML = '';
+            for (let i = 0; i < characters.length; i++) {
+                const dot = document.createElement('div');
+                dot.className = 'progress-dot';
+                if (i === currentCharIndex) {
+                    dot.classList.add('active');
+                }
+                if (completedCharacters[i]) {
+                    dot.classList.add('completed');
+                }
+                progressContainer.appendChild(dot);
+            }
+        }
+        
+        // 更新显示
+        function updateDisplay() {
+            const currentChar = characters[currentCharIndex];
+            
+            // 更新汉字、拼音、部首和结构
+            characterDisplay.textContent = currentChar.char;
+            pinyinDisplay.textContent = currentChar.pinyin;
+            radicalDisplay.textContent = currentChar.radical;
+            structureDisplay.textContent = currentChar.structure;
+            
+            // 清空之前的覆盖层
+            characterOverlay.innerHTML = '';
+            
+            // 更新部件选项
+            componentsContainer.innerHTML = '';
+            
+            // 创建选项数组（正确部件+干扰项）
+            let options = [...currentChar.parts];
+            
+            // 添加干扰项
+            const neededDistractors = 6 - currentChar.parts.length;
+            for (let i = 0; i < neededDistractors; i++) {
+                let randomDistractor;
+                do {
+                    randomDistractor = distractors[Math.floor(Math.random() * distractors.length)];
+                } while (options.includes(randomDistractor));
+                options.push(randomDistractor);
+            }
+            
+            // 随机排序选项
+            shuffleArray(options);
+            
+            // 创建选项元素
+            options.forEach(part => {
+                const element = document.createElement('div');
+                element.className = 'component';
+                element.textContent = part;
+                element.dataset.part = part;
+                
+                // 如果部件已经完成，添加特殊样式
+                if (characterPartsState[currentCharIndex].includes(part)) {
+                    element.classList.add('completed');
+                    element.style.cursor = 'not-allowed';
+                }
+                
+                element.addEventListener('click', () => handleComponentClick(part));
+                componentsContainer.appendChild(element);
+            });
+            
+            // 更新进度点
+            const dots = document.querySelectorAll('.progress-dot');
+            dots.forEach((dot, index) => {
+                dot.classList.toggle('active', index === currentCharIndex);
+                if (completedCharacters[index]) {
+                    dot.classList.add('completed');
+                } else {
+                    dot.classList.remove('completed');
+                }
+            });
+            
+            // 如果当前汉字已经完成，显示所有部件的覆盖层
+            if (completedCharacters[currentCharIndex]) {
+                currentChar.parts.forEach((part, index) => {
+                    const overlayPart = document.createElement('div');
+                    overlayPart.className = 'overlay-part show float';
+                    overlayPart.textContent = part;
+                    overlayPart.style.top = currentChar.positions[index].top;
+                    overlayPart.style.left = currentChar.positions[index].left;
+                    overlayPart.style.color = '#FF6B6B';
+                    if (currentChar.positions[index].large) {
+                        overlayPart.classList.add('large');
+                    }
+                    characterOverlay.appendChild(overlayPart);
+                });
+            }
+            
+            // 禁用上一个按钮（如果是第一个汉字）
+            prevButton.disabled = currentCharIndex === 0;
+            
+            // 禁用下一个按钮（如果是最后一个汉字）
+            nextButton.disabled = currentCharIndex === characters.length - 1;
+        }
+        
+        // 处理部件点击
+        function handleComponentClick(part) {
+            // 如果当前汉字已经完成，忽略点击
+            if (completedCharacters[currentCharIndex]) {
+                return;
+            }
+            
+            // 如果部件已经完成，忽略点击
+            if (characterPartsState[currentCharIndex].includes(part)) {
+                return;
+            }
+            
+            const currentChar = characters[currentCharIndex];
+            const correctPart = currentChar.parts[currentPartIndex];
+            
+            // 检查点击是否正确
+            if (part === correctPart) {
+                // 播放正确音效
+                playCorrectSound();
+                
+                // 正确
+                const element = document.querySelector(`.component[data-part="${part}"]`);
+                element.classList.add('correct');
+                
+                // 在田字格上显示红色覆盖部分
+                const overlayPart = document.createElement('div');
+                overlayPart.className = 'overlay-part show float';
+                overlayPart.textContent = part;
+                overlayPart.style.top = currentChar.positions[currentPartIndex].top;
+                overlayPart.style.left = currentChar.positions[currentPartIndex].left;
+                overlayPart.style.color = '#FF6B6B';
+                
+                // 如果是左上包围结构且是第一个部件，则放大
+                if (currentChar.positions[currentPartIndex].large) {
+                    overlayPart.classList.add('large');
+                }
+                
+                characterOverlay.appendChild(overlayPart);
+                
+                // 添加粒子效果
+                createParticles(element);
+                
+                // 标记部件已完成
+                characterPartsState[currentCharIndex].push(part);
+                
+                // 更新状态 - 如果使用了提示，则不加分
+                if (!hintUsedForCharacter[currentCharIndex]) {
+                    score += 1; // 每个部件加1分
+                    updateScore();
+                }
+                
+                currentPartIndex++;
+                
+                // 检查是否完成当前汉字
+                if (currentPartIndex >= currentChar.parts.length) {
+                    // 标记为已完成
+                    completedCharacters[currentCharIndex] = true;
+                    
+                    // 播放完成音效
+                    playCompletionSound();
+                    
+                    // 添加完成动画
+                    createCompletionAnimation();
+                    
+                    setTimeout(() => {
+                        currentPartIndex = 0;
+                        
+                        // 检查是否所有汉字都已完成
+                        if (completedCharacters.every(c => c)) {
+                            showCompletionMessage();
+                        } else {
+                            // 自动进入下一个未完成的汉字
+                            let nextIndex = (currentCharIndex + 1) % characters.length;
+                            while (nextIndex !== currentCharIndex && completedCharacters[nextIndex]) {
+                                nextIndex = (nextIndex + 1) % characters.length;
+                            }
+                            
+                            if (nextIndex !== currentCharIndex) {
+                                currentCharIndex = nextIndex;
+                                if (!visitedCharacters.includes(currentCharIndex)) {
+                                    visitedCharacters.push(currentCharIndex);
+                                }
+                                characterOverlay.innerHTML = '';
+                                updateDisplay();
+                            } else {
+                                // 所有汉字都已完成
+                                showCompletionMessage();
+                            }
+                        }
+                    }, 1200);
+                }
+            } else {
+                // 标记当前汉字有错误
+                errorsForCharacter[currentCharIndex] = true;
+                
+                // 播放错误音效
+                playWrongSound();
+                
+                // 错误
+                const element = document.querySelector(`.component[data-part="${part}"]`);
+                element.classList.add('incorrect');
+                score = Math.max(0, score - 1); // 扣1分
+                updateScore();
+                setTimeout(() => {
+                    element.classList.remove('incorrect');
+                }, 600);
+            }
+        }
+        
+        // 提示功能
+        hintButton.addEventListener('click', () => {
+            if (hintsRemaining > 0) {
+                const currentChar = characters[currentCharIndex];
+                if (currentPartIndex < currentChar.parts.length) {
+                    const correctPart = currentChar.parts[currentPartIndex];
+                    const elements = document.querySelectorAll('.component');
+                    
+                    elements.forEach(element => {
+                        if (element.textContent === correctPart) {
+                            element.style.border = '3px solid #FFD700';
+                            element.style.backgroundColor = '#fff9db';
+                            element.style.boxShadow = '0 0 12px rgba(255, 215, 0, 0.7)';
+                            
+                            // 添加提示标记
+                            const hintIndicator = document.createElement('div');
+                            hintIndicator.className = 'hint-indicator';
+                            hintIndicator.textContent = '!';
+                            element.appendChild(hintIndicator);
+                            
+                            // 3秒后恢复
+                            setTimeout(() => {
+                                if (element.classList.contains('correct')) return;
+                                element.style.border = '';
+                                element.style.backgroundColor = '';
+                                element.style.boxShadow = '';
+                                if (element.contains(hintIndicator)) {
+                                    element.removeChild(hintIndicator);
+                                }
+                            }, 3000);
+                        }
+                    });
+                    
+                    hintsRemaining--;
+                    updateHintCount();
+                    
+                    // 标记当前汉字使用了提示
+                    hintUsedForCharacter[currentCharIndex] = true;
+                }
+            } else {
+                alert('您已经使用了所有提示机会！');
+            }
+        });
+        
+        // 更新提示计数
+        function updateHintCount() {
+            hintCountDisplay.textContent = hintsRemaining;
+            hintRemainingDisplay.textContent = hintsRemaining;
+        }
+        
+        // 下一个按钮
+        nextButton.addEventListener('click', () => {
+            if (currentCharIndex < characters.length - 1) {
+                currentCharIndex++;
+                currentPartIndex = 0;
+                characterOverlay.innerHTML = '';
+                
+                // 记录访问过的汉字
+                if (!visitedCharacters.includes(currentCharIndex)) {
+                    visitedCharacters.push(currentCharIndex);
+                }
+                
+                updateDisplay();
+            } else {
+                alert('已经是最后一个汉字了！');
+            }
+        });
+        
+        // 上一个按钮
+        prevButton.addEventListener('click', () => {
+            if (currentCharIndex > 0) {
+                currentCharIndex--;
+                currentPartIndex = 0;
+                characterOverlay.innerHTML = '';
+                
+                // 记录访问过的汉字
+                if (!visitedCharacters.includes(currentCharIndex)) {
+                    visitedCharacters.push(currentCharIndex);
+                }
+                
+                updateDisplay();
+            } else {
+                alert('已经是第一个汉字了！');
+            }
+        });
+        
+        // 返回首页按钮
+        homeButton.addEventListener('click', initGame);
+        
+        // 结束游戏按钮
+        endButton.addEventListener('click', () => {
+            showCompletionMessage();
+        });
+        
+        // 更新分数显示
+        function updateScore() {
+            scoreDisplay.textContent = score;
+        }
+        
+        // 显示完成消息
+        function showCompletionMessage() {
+            finalScoreDisplay.textContent = score;
+            completionMessage.style.display = 'flex';
+            
+            // 创建汉字列表（只显示访问过的汉字）
+            characterList.innerHTML = '';
+            
+            // 对访问过的汉字进行排序
+            const sortedVisited = [...visitedCharacters].sort((a, b) => a - b);
+            
+            sortedVisited.forEach(index => {
+                const char = characters[index];
+                const item = document.createElement('div');
+                item.className = 'character-item';
+                
+                const charElem = document.createElement('div');
+                charElem.className = 'character-mini';
+                charElem.textContent = char.char;
+                
+                // 如果使用了提示，添加特殊样式
+                if (hintUsedForCharacter[index]) {
+                    charElem.classList.add('hint-used');
+                }
+                
+                // 如果有错误，添加错误样式
+                if (errorsForCharacter[index]) {
+                    charElem.classList.add('error-made');
+                }
+                
+                // 如果已完成，添加完成样式
+                if (completedCharacters[index]) {
+                    charElem.classList.add('completed');
+                }
+                
+                const pinyinElem = document.createElement('div');
+                pinyinElem.className = 'pinyin-mini';
+                pinyinElem.textContent = char.pinyin;
+                
+                item.appendChild(charElem);
+                item.appendChild(pinyinElem);
+                characterList.appendChild(item);
+            });
+        }
+        
+        // 创建粒子效果
+        function createParticles(sourceElement) {
+            const rect = sourceElement.getBoundingClientRect();
+            const sourceX = rect.left + rect.width / 2;
+            const sourceY = rect.top + rect.height / 2;
+            
+            for (let i = 0; i < 15; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = `${sourceX}px`;
+                particle.style.top = `${sourceY}px`;
+                particle.style.backgroundColor = getRandomColor();
+                particlesContainer.appendChild(particle);
+                
+                // 随机方向
+                const angle = Math.random() * Math.PI * 2;
+                const distance = 50 + Math.random() * 100;
+                const targetX = sourceX + Math.cos(angle) * distance;
+                const targetY = sourceY + Math.sin(angle) * distance;
+                
+                // 动画
+                particle.animate([
+                    { 
+                        transform: 'translate(0, 0) scale(1)',
+                        opacity: 1 
+                    },
+                    { 
+                        transform: `translate(${targetX - sourceX}px, ${targetY - sourceY}px) scale(0.2)`,
+                        opacity: 0 
+                    }
+                ], {
+                    duration: 800 + Math.random() * 500,
+                    easing: 'ease-out'
+                });
+                
+                // 移除元素
+                setTimeout(() => {
+                    particle.remove();
+                }, 1500);
+            }
+        }
+        
+        // 完成动画
+        function createCompletionAnimation() {
+            for (let i = 0; i < 20; i++) {
+                const star = document.createElement('div');
+                star.className = 'celebration';
+                star.innerHTML = '★';
+                star.style.color = getRandomColor();
+                star.style.left = `${Math.random() * 100}%`;
+                star.style.top = `${Math.random() * 100}%`;
+                star.style.fontSize = `${20 + Math.random() * 30}px`;
+                document.body.appendChild(star);
+                
+                // 动画
+                star.animate([
+                    { opacity: 1, transform: 'scale(0)' },
+                    { opacity: 1, transform: 'scale(1)' },
+                    { opacity: 0, transform: 'scale(2)' }
+                ], {
+                    duration: 1500,
+                    easing: 'ease-out'
+                });
+                
+                // 移除元素
+                setTimeout(() => {
+                    star.remove();
+                }, 1500);
+            }
+        }
+        
+        // 获取随机颜色
+        function getRandomColor() {
+            const colors = ['#FF6B6B', '#4ECDC4', '#FFE66D', '#1DD1A1', '#FF9F1C'];
+            return colors[Math.floor(Math.random() * colors.length)];
+        }
+        
+        // 辅助函数：随机打乱数组
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+        }
+        
+        // 事件监听
+        restartButton.addEventListener('click', initGame);
+        
+        // 声音切换
+        soundToggle.addEventListener('click', () => {
+            soundEnabled = !soundEnabled;
+            soundToggle.innerHTML = soundEnabled ? '<i class="fas fa-volume-up"></i>' : '<i class="fas fa-volume-mute"></i>';
+        });
+        
+        // 初始化游戏
+        window.addEventListener('DOMContentLoaded', initGame);
+    </script>
+</body>
+</html>
